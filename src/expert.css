@@ -323,6 +323,31 @@
 .workspace-tier strong { display: block; margin: 5px 0 9px; font-size: 1.43rem; line-height: 1; }
 .workspace-tier p { margin-top: 5px; font-size: .82rem; }
 .workspace-setup-card h3 { margin-block: 5px; }
+[data-theme="light"] .expert-shell {
+  --workspace-chrome: #f9faffd1;
+  --workspace-glass: linear-gradient(142deg, #ffffffeb, #f9faff9e);
+  --workspace-rim: inset 0 1px #fff, inset 0 0 0 1px #ffffff66;
+  --workspace-lift: 0 12px 30px -20px #38347675;
+  background: radial-gradient(ellipse at 84% 4%, #dcdeff, transparent 56%),
+    radial-gradient(ellipse at 12% 30%, #e6eaff, transparent 54%),
+    linear-gradient(170deg, #f4f5fe, #f9f9fe);
+}
+[data-theme="light"] .expert-shell :is(.workspace-sidebar, .workspace-topbar, .workspace-tabbar) {
+  box-shadow: var(--workspace-rim), var(--workspace-lift);
+  backdrop-filter: blur(20px) saturate(1.3);
+}
+[data-theme="light"] .workspace-intro {
+  background: radial-gradient(ellipse at 100% 0%, #dadbfcbd, transparent 67%),
+    linear-gradient(124deg, #ffffffec, #f1f0fda3 72%, #fcebf391);
+  box-shadow: var(--workspace-rim), var(--workspace-lift);
+}
+[data-theme="light"] .expert-shell :is(.workspace-intro-links a, .workspace-study-section .panel, .workspace-overview-aside > .panel, .opportunities-grid > .opportunity) {
+  background: var(--workspace-glass);
+  box-shadow: var(--workspace-rim), var(--workspace-lift);
+}
+[data-theme="light"] .expert-shell .opportunity:hover {
+  box-shadow: var(--workspace-rim), var(--shadow);
+}
 
 @media (max-width: 1050px) {
   .expert-shell { --sidebar-expanded: 200px; }
