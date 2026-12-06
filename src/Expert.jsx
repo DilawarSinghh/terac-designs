@@ -1,14 +1,12 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
-import { Link, NavLink, useLocation, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, ArrowUpRight, BadgeCheck, Banknote, CalendarDays, Check, ChevronRight, Clock3, CreditCard, FileCheck2, LayoutGrid, Search, Settings, UserRound, Wallet } from 'lucide-react';
-import { Action, Badge, Brand, Empty, ExpertID, Eyebrow, Ring, Skeleton, ThemeToggle, Toast, useReducedMotion, useStored, useToast } from './shared.jsx';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
+import { ArrowRight, ArrowUpRight, BadgeCheck, Banknote, CalendarDays, Check, ChevronRight, Clock3, CreditCard, FileCheck2, Search, Wallet } from 'lucide-react';
+import { Action, Badge, Empty, ExpertID, Eyebrow, Ring, Skeleton, ThemeToggle, Toast, useReducedMotion, useStored, useToast } from './shared.jsx';
 import { money, opportunities, payouts, statusTone } from './data.js';
+import ExpertNavigation, { expertTabs } from './ExpertNavigation.jsx';
+import './expert.css';
 
 const Chart = lazy(() => import('./Charts.jsx'));
-const tabs = [
-  ['Overview', '', LayoutGrid], ['Opportunities', '/opportunities', Search], ['Applications', '/applications', FileCheck2],
-  ['Payouts', '/payouts', Wallet], ['Profile and attestations', '/profile', UserRound], ['Settings', '/settings', Settings],
-];
 const initialApplicationIds = opportunities.filter(study => {
   try { return Number(localStorage.getItem('terac-demo-application:' + study.id)) > 0; } catch { return false; }
 }).map(study => study.id);
@@ -38,8 +36,10 @@ function AnimatedEarnings({ value }) {
 function OpportunityCard({ study, applied, onDetails, onApply }) {
   return <article className="panel opportunity">
     <div className="row spread"><Badge tone={statusTone(study.type)}>{study.type}</Badge><strong>{money(study.rate)}/hr</strong></div>
-    <button className="title-button" type="button" onClick={() => onDetails(study)}>{study.title}</button>
-    <p>{study.tags}</p>
+    <div className="opportunity-info">
+      <button className="title-button" type="button" onClick={() => onDetails(study)}>{study.title}</button>
+      <p>{study.tags}</p>
+    </div>
     <div className="row spread opportunity-bottom"><span><Clock3 size={14} /> {study.minutes} min · {money(study.reward)} total</span>
       <Action variant={applied ? 'applied-button' : 'outline'} arrow={false} disabled={applied} onClick={() => onApply(study)} aria-label={applied ? study.title + ' applied' : 'Apply to ' + study.title}>{applied ? <><Check size={15} />Applied</> : 'Apply'}</Action>
     </div>
@@ -47,15 +47,48 @@ function OpportunityCard({ study, applied, onDetails, onApply }) {
 }
 function Overview({ name, fresh, applied, onDetails, onApply }) {
   return <>
-    <Header title={fresh ? 'Welcome, ' + name + '.' : 'Welcome back, ' + name + '.'} intro="Find your next project and stay on top of your research activity." action={<Action to="/expert/opportunities">Browse opportunities</Action>} />
-    <div className="expert-stats">
-      <article className="panel earning-panel"><div className="row spread"><span>Total earned</span><Banknote size={19} /></div><AnimatedEarnings value={fresh ? 0 : 1240} />{fresh ? <p>Earnings appear after your first completed study.</p> : <Suspense fallback={<Skeleton />}><Chart compact /></Suspense>}</article>
-      <article className="panel stat-card"><div className="row spread"><span>Next payout</span><Badge tone={fresh ? 'neutral' : 'warning'}>{fresh ? 'None scheduled' : 'Processing'}</Badge></div><strong className="stat-number">{fresh ? '$0' : '$320'}</strong><p>{fresh ? 'Your next payout will appear here.' : 'Expected Dec 12'}</p><Link to="/expert/payouts">View payouts <ChevronRight size={15} /></Link></article>
-      <article className="panel stat-card"><div className="row spread"><span>Hours this month</span><Clock3 size={18} /></div><strong className="stat-number">{fresh ? '0 h' : '12.5 h'}</strong><p>Tier 1 · Verified expert</p><progress value={fresh ? 0 : 2} max="5" aria-label="Progress toward Tier 2" /><small>{fresh ? '5' : '3'} attestations to Tier 2</small></article>
+    <div className="workspace-intro">
+      <div className="workspace-intro-content">
+        <h1>{fresh ? 'Welcome, ' + name + '.' : 'Welcome back, ' + name + '.'}</h1>
+        <p>Find paid studies that fit your experience and pick up where you left off.</p>
+        <Action to="/expert/opportunities">Browse opportunities</Action>
+      </div>
+      <div className="workspace-intro-links">
+        <Link to="/expert/applications"><FileCheck2 size={17} aria-hidden="true" />Applications<ArrowUpRight size={15} aria-hidden="true" /></Link>
+        <Link to="/expert/payouts"><Wallet size={17} aria-hidden="true" />Payouts<ArrowUpRight size={15} aria-hidden="true" /></Link>
+      </div>
     </div>
-    <div className="dash-section-heading"><div><h2>Matched opportunities</h2><p>Projects that fit your fields and experience.</p></div><Link to="/expert/opportunities">View all <ArrowUpRight size={15} /></Link></div>
-    {fresh ? <Empty title="Find your first opportunity" action="Browse opportunities" to="/expert/opportunities">Explore open studies, then apply to one that fits your experience.</Empty> :
-      <div className="opportunities-grid">{opportunities.slice(0, 3).map(study => <OpportunityCard key={study.id} {...{ study, onDetails, onApply }} applied={applied.includes(study.id)} />)}</div>}
+    <div className="workspace-overview-grid">
+      <section className="workspace-study-section" aria-labelledby="matched-heading">
+        <div className="dash-section-heading"><div><h2 id="matched-heading">Matched opportunities</h2><p>Projects that fit your fields and experience.</p></div><Link to="/expert/opportunities">View all <ArrowUpRight size={15} /></Link></div>
+        {fresh ? <Empty title="Find your first opportunity" action="Browse opportunities" to="/expert/opportunities">Explore open studies, then apply to one that fits your experience.</Empty> :
+          <div className="workspace-study-stack">{opportunities.slice(0, 3).map(study => <OpportunityCard key={study.id} {...{ study, onDetails, onApply }} applied={applied.includes(study.id)} />)}</div>}
+      </section>
+      <aside className="workspace-overview-aside" aria-label="Earnings and account">
+        <div className="dash-section-heading"><h2>Your activity</h2></div>
+        {fresh && <article className="panel workspace-setup-card">
+          <BadgeCheck size={21} aria-hidden="true" /><h3>Finish setting up</h3>
+          <p>Review your profile and see which verification steps are still pending.</p>
+          <Link to="/expert/profile">Review your profile <ArrowRight size={15} aria-hidden="true" /></Link>
+        </article>}
+        <article className="panel workspace-earnings">
+          <div className="row spread"><h3>Total earned</h3><Banknote size={19} aria-hidden="true" /></div>
+          <AnimatedEarnings value={fresh ? 0 : 1240} />
+          {fresh ? <p>Earnings appear after your first completed study.</p> : <Suspense fallback={<Skeleton />}><Chart compact /></Suspense>}
+          <div className="workspace-payout">
+            <div><h3>Next payout</h3><p>{fresh ? 'None scheduled' : 'Expected Dec 12'}</p></div>
+            <div><strong>{fresh ? '$0' : '$320'}</strong>{!fresh && <Badge tone="warning">Processing</Badge>}</div>
+          </div>
+          <Link to="/expert/payouts">View payouts <ChevronRight size={15} aria-hidden="true" /></Link>
+        </article>
+        <article className="panel workspace-tier">
+          <div className="row spread"><h3>Hours this month</h3><Clock3 size={17} aria-hidden="true" /></div>
+          <strong>{fresh ? '0 h' : '12.5 h'}</strong>
+          <progress value={fresh ? 0 : 2} max="5" aria-label="Progress toward Tier 2" />
+          <p>{fresh ? '5' : '3'} attestations to Tier 2</p>
+        </article>
+      </aside>
+    </div>
   </>;
 }
 
@@ -141,7 +174,7 @@ export default function Expert() {
   const modal = useRef();
   const fresh = !!profile || params.get('new') === '1';
   useEffect(() => {
-    const label = tabs.find(([, path]) => path.slice(1) === page)?.[0] ?? 'Overview';
+    const label = expertTabs.find(tab => tab.path.slice(1) === page)?.label ?? 'Overview';
     document.title = label + ' — Terac expert workspace';
   }, [page]);
   useEffect(() => {
@@ -162,15 +195,11 @@ export default function Expert() {
     profile: <Profile profile={profile} />,
     settings: <Preferences showNotice={showNotice} />,
   };
-  return <div className="expert-shell">
-    <aside className="expert-sidebar"><Brand /><p className="sidebar-label">Expert workspace</p>
-      <nav aria-label="Expert navigation">{tabs.map(([title, path, Icon]) => <NavLink key={title} to={'/expert' + path} end><Icon size={18} /><span>{title}</span></NavLink>)}</nav>
-      <div className="sidebar-foot"><Link to="/"><ArrowLeft size={15} /> Back to Terac</Link><div className="profile-mini"><span>{(profile?.name || 'Alex Patel').split(' ').slice(0, 2).map(word => word[0]).join('').toUpperCase()}</span><div><strong>{profile?.name || 'Alex Patel'}</strong><small>Expert account</small></div></div></div>
-    </aside>
-    <div className="expert-main"><header className="dash-top"><Link to="/">Terac</Link><ChevronRight size={14} /><span>{tabs.find(([, path]) => path.slice(1) === page)?.[0] ?? 'Overview'}</span><div><Badge>Demo workspace</Badge><ThemeToggle /></div></header>
-      <main id="main" className="dash-content">{Object.hasOwn(views, page) ? views[page] : <Overview name={profile?.name?.split(' ')[0] || 'Alex'} {...{ fresh, applied }} onDetails={setLocalStudy} onApply={apply} />}</main>
-    </div>
-    <dialog ref={modal} onClose={closeStudy} aria-labelledby="opportunity-modal-title">
+  return <>
+    <ExpertNavigation page={page} name={profile?.name || 'Alex Patel'}>
+      {Object.hasOwn(views, page) ? views[page] : <Overview name={profile?.name?.split(' ')[0] || 'Alex'} {...{ fresh, applied }} onDetails={setLocalStudy} onApply={apply} />}
+    </ExpertNavigation>
+    <dialog className="expert-study-dialog" ref={modal} onClose={closeStudy} aria-labelledby="opportunity-modal-title">
       {selected && <div className="dialog-content"><form method="dialog"><button className="icon-button close-button" aria-label="Close study details">×</button></form>
         <Badge tone={statusTone(selected.type)}>{selected.type}</Badge><h2 id="opportunity-modal-title">{selected.title}</h2><p>{selected.detail}</p>
         <div className="row modal-meta"><span><Clock3 size={16} />{selected.minutes} min</span><span><CalendarDays size={16} />Remote</span><span>{money(selected.reward)} total</span></div>
@@ -178,6 +207,6 @@ export default function Expert() {
         <Action onClick={() => apply(selected)} disabled={applied.includes(selected.id)}>{applied.includes(selected.id) ? 'Applied' : 'Apply'}</Action>
       </div>}
     </dialog>
-    <Toast message={notice} />
-  </div>;
+    <div className="expert-toast"><Toast message={notice} /></div>
+  </>;
 }
