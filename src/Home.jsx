@@ -3,7 +3,6 @@ import { Link, useLocation } from 'react-router-dom';
 import { ArrowRight, ArrowUpRight, BriefcaseBusiness, ChevronDown, Clock3, Code2, HeartPulse, PencilRuler, Scale } from 'lucide-react';
 import { ThemeToggle, useReducedMotion } from './shared.jsx';
 import { money, opportunities } from './data.js';
-import LandingCursor from './LandingCursor.jsx';
 import './home.css';
 
 const fields = [
@@ -222,7 +221,6 @@ export default function Home() {
   }, [reduced]);
 
   return <div className="terac-landing" ref={landing}>
-    <LandingCursor landing={landing} />
     <HomeHeader />
     <main id="main">
       <Hero />

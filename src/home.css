@@ -363,60 +363,17 @@
   .terac-landing .landing-button:hover, .terac-landing .landing-study-tile:hover, .terac-landing .field-choice:hover { transform: none; }
   .landing-artwork img { transform: none; }
   .landing-how ol::after, .landing-study-tile.landing-revealed:not(:focus-within) { animation: none; }
-  .landing-scene-light, .landing-reflection, .landing-cursor { display: none; }
+  .landing-scene-light, .landing-reflection { display: none; }
   .landing-button:hover svg, .featured-study-actions a:hover svg { transform: none; }
 }
 
-.landing-cursor { display: none; }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .landing-cursor-on,
-  .landing-cursor-on :is(a, button, summary),
-  .landing-cursor-on :is(a, button, summary) * { cursor: none; }
-  .landing-cursor-on :is(h1, h2, h3, p):not(:is(a, button, summary) *) { cursor: text; }
-  .landing-cursor-on .landing-cursor {
-    display: block;
-    position: fixed;
-    z-index: 95;
-    top: 0;
-    left: 0;
-    pointer-events: none;
+  .terac-landing { cursor: url("/home/cursor.png") 1 1, auto; }
+  .terac-landing :is(a[href], button:not(:disabled), summary) {
+    cursor: url("/home/cursor-active.png") 1 1, pointer;
   }
-  .landing-cursor > span {
-    position: absolute;
-    inset: -11px auto auto -11px;
-    width: 22px;
-    height: 22px;
-    display: grid;
-    place-items: center;
-    border: 1px solid var(--home-action);
-    border-radius: 50%;
-    background: var(--glass-nav);
-    color: var(--home-action);
-    box-shadow: 0 0 0 2px var(--glass-rim);
-    transition: scale 240ms cubic-bezier(.24,.85,.27,1.25), background-color 200ms, border-color 200ms;
-  }
-  .landing-cursor > span::before {
-    content: "";
-    width: 4px;
-    height: 4px;
-    border-radius: 50%;
-    background: currentColor;
-    grid-area: 1 / 1;
-    transition: opacity 180ms;
-  }
-  .landing-cursor svg {
-    grid-area: 1 / 1;
-    opacity: 0;
-    transform: translate(-2px, 2px);
-    transition: opacity 180ms, transform 200ms;
-  }
-  .landing-cursor[data-kind="control"] > span { scale: 1.28; }
-  .landing-cursor[data-kind="link"] > span {
-    scale: 1.52;
-    background: var(--blue);
-    color: var(--white);
-    border-color: var(--blue);
-  }
-  .landing-cursor[data-kind="link"] > span::before { opacity: 0; }
-  .landing-cursor[data-kind="link"] svg { opacity: 1; transform: none; }
+  .terac-landing :is(a[href], button:not(:disabled), summary) * { cursor: inherit; }
+  .terac-landing :is(h1, h2, h3, p):not(:is(a, button, summary) *) { cursor: text; }
+  .terac-landing :is(input, textarea, [contenteditable="true"]) { cursor: text; }
+  .terac-landing :is(select, button:disabled) { cursor: auto; }
 }
