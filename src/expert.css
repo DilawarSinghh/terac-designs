@@ -172,6 +172,36 @@
 .workspace-icon:hover, .workspace-search-button:hover { color: var(--accent); background: var(--workspace-hover); }
 .workspace-icon:active, .workspace-search-button:active { transform: scale(.94); }
 .workspace-search-button { padding: 4px 9px; font-size: .77rem; font-weight: 650; }
+.desktop-sidebar-toggle.workspace-icon {
+  position: absolute;
+  left: -22px;
+  top: 50%;
+  translate: 0 -50%;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  outline-offset: -5px;
+}
+.workspace-rail-handle {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: inset 0 1px color-mix(in srgb, var(--ink) 7%, transparent);
+  transition: background-color 180ms, color 180ms, border-color 180ms;
+}
+.desktop-sidebar-toggle:hover .workspace-rail-handle,
+.desktop-sidebar-toggle:focus-visible .workspace-rail-handle {
+  color: var(--accent);
+  border-color: var(--workspace-accent-line);
+  background: var(--workspace-accent-tint);
+}
+.workspace-rail-handle svg { transition: rotate 220ms cubic-bezier(.22,.8,.25,1); }
+.desktop-sidebar-toggle[aria-expanded="false"] svg { rotate: 180deg; }
+
 .workspace-top-end .theme-toggle { border-radius: 10px; }
 .mobile-drawer-toggle, .workspace-tabbar { display: none; }
 .workspace-search-dialog, .workspace-drawer { border-color: var(--line); box-shadow: var(--shadow); }

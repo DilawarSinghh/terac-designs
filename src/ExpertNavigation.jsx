@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, ChevronRight, FileCheck2, House, Menu, PanelLeftClose, PanelLeftOpen, Search, Settings, UserRound, Wallet, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, FileCheck2, House, Menu, Search, Settings, UserRound, Wallet, X } from 'lucide-react';
 import { Badge, ThemeToggle, useStored } from './shared.jsx';
 
 export const expertTabs = [
@@ -137,8 +137,9 @@ export default function ExpertNavigation({ page, name, children }) {
       <header className="workspace-topbar">
         <div className="workspace-top-start">
           <button type="button" className="workspace-icon desktop-sidebar-toggle" aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            aria-controls="expert-sidebar" aria-expanded={!collapsed} onClick={() => setCollapsed(value => !value)}>
-            {collapsed ? <PanelLeftOpen size={19} /> : <PanelLeftClose size={19} />}
+            aria-controls="expert-sidebar" aria-expanded={!collapsed}
+            title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} onClick={() => setCollapsed(value => !value)}>
+            <span className="workspace-rail-handle" aria-hidden="true"><ChevronLeft size={15} /></span>
           </button>
           <button type="button" className="workspace-icon mobile-drawer-toggle" aria-label="Open navigation" aria-controls={drawerId} aria-expanded={drawerOpen} onClick={openDrawer}><Menu size={19} /></button>
           <span className="workspace-breadcrumb"><span>Workspace</span><ChevronRight size={14} aria-hidden="true" /><strong>{activeTab.label}</strong></span>
