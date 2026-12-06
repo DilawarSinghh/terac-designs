@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f6f2">
+  <title>Expert workspace — Terac</title>
+  <link rel="stylesheet" href="../styles.css">
+  <script type="module" src="./workspace.js"></script>
+</head>
+<body class="workspace">
+  <a class="skip" href="#workspace-content">Skip to content</a>
+  <div class="workspace-shell">
+    <aside class="sidebar">
+      <a class="brand" href="../" aria-label="Terac home"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>terac<span class="brand-period">.</span></a>
+      <p class="sidebar-caption">Expert workspace</p>
+      <nav class="workspace-nav" aria-label="Workspace">
+        <a href="#overview" data-page="overview"><span aria-hidden="true">▦</span> Overview</a>
+        <a href="#opportunities" data-page="opportunities"><span aria-hidden="true">⌕</span> Opportunities</a>
+        <a href="#applications" data-page="applications"><span aria-hidden="true">▤</span> Applications</a>
+      </nav>
+      <div class="sidebar-bottom">
+        <a class="back-link" href="../"><span aria-hidden="true">←</span> Back to website</a>
+        <div class="profile"><span class="avatar" aria-hidden="true">AP</span><div><strong>Alex Patel</strong><small>Expert account</small></div></div>
+      </div>
+    </aside>
+    <div class="workspace-main">
+      <header class="workspace-header"><span id="breadcrumb">Overview</span><span class="demo-note"><i></i> Demo workspace</span></header>
+      <main id="workspace-content" class="workspace-content">
+        <section data-view="overview" aria-labelledby="overview-title">
+          <div class="page-heading">
+            <div><p class="eyebrow"><span class="status-dot"></span> Expert dashboard</p><h1 id="overview-title">Welcome back, Alex.</h1><p>Find your next study and keep track of your research activity.</p></div>
+            <a class="button primary" href="#opportunities">Browse studies <span class="arrow-up-right" aria-hidden="true"></span></a>
+          </div>
+          <div class="stats" aria-label="Your activity at a glance">
+            <article><span class="stat-icon" aria-hidden="true">$</span><p>Total earned</p><strong>$240</strong></article>
+            <article><span class="stat-icon" aria-hidden="true">▤</span><p>Active applications</p><strong id="active-count">1</strong></article>
+            <article><span class="stat-icon" aria-hidden="true">✓</span><p>Studies completed</p><strong>3</strong></article>
+          </div>
+          <div class="section-heading"><div><h2>Recommended studies</h2><p>Based on your product and technology experience.</p></div><a class="text-link" href="#opportunities">View all <span class="arrow-up-right" aria-hidden="true"></span></a></div>
+          <div class="study-grid" id="recommended"></div>
+          <div class="section-heading"><div><h2>Recent activity</h2></div><a class="text-link" href="#applications">View applications <span class="arrow-up-right" aria-hidden="true"></span></a></div>
+          <div class="application-list" id="recent-activity"></div>
+        </section>
+        <section data-view="opportunities" aria-labelledby="opportunities-title" hidden>
+          <div class="page-heading"><div><p class="eyebrow"><span class="status-dot"></span> Find a paid study</p><h1 id="opportunities-title">Open opportunities</h1><p>Explore research studies and AI projects that fit your experience.</p></div></div>
+          <form class="filters" role="search" id="study-filters">
+            <label class="search-field"><span aria-hidden="true">⌕</span><input type="search" id="study-search" placeholder="Search by topic or skill" aria-label="Search by topic or skill"></label>
+            <label class="select-field"><span id="format-label">Format</span><select id="study-format" aria-labelledby="format-label"><option value="">All formats</option><option>Interview</option><option>Survey</option><option>AI task</option></select></label>
+            <label class="select-field"><span id="sort-label">Sort by</span><select id="study-sort" aria-labelledby="sort-label"><option value="recommended">Recommended</option><option value="reward">Highest reward</option><option value="duration">Shortest duration</option></select></label>
+          </form>
+          <p id="result-count" class="results-label" role="status"></p>
+          <div id="opportunity-list" class="study-grid"></div>
+        </section>
+        <section data-view="applications" aria-labelledby="applications-title" hidden>
+          <div class="page-heading"><div><p class="eyebrow"><span class="status-dot"></span> Your activity</p><h1 id="applications-title">Applications</h1><p>Track the studies you’ve applied to and see their latest status.</p></div><a class="button primary" href="#opportunities">Find a study <span class="arrow-up-right" aria-hidden="true"></span></a></div>
+          <div id="application-list" class="application-list"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+  <dialog id="study-dialog" aria-labelledby="dialog-title">
+    <form method="dialog" class="dialog-close"><button type="submit" aria-label="Close study details">×</button></form>
+    <div id="dialog-content"></div>
+  </dialog>
+  <p class="toast" id="notice" role="status" hidden></p>
+</body>
+</html>
