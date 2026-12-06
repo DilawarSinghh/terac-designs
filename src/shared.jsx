@@ -51,7 +51,7 @@ export function ThemeProvider({ children }) {
   }, []);
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
-    document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#07061C' : '#FFFFFF';
+    document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#121212' : '#FFFFFF';
   }, [theme]);
   function toggle() {
     const next = theme === 'dark' ? 'light' : 'dark';

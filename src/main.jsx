@@ -22,7 +22,7 @@ function NavigationEffects() {
     let lenis;
     let active = true;
     import('lenis').then(({ default: Lenis }) => {
-      if (active) lenis = new Lenis({ autoRaf: true, anchors: { offset: -88 } });
+      if (active) lenis = new Lenis({ autoRaf: true, anchors: true });
     });
     return () => { active = false; lenis?.destroy(); };
   }, [pathname, reduced]);

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { ArrowRight, ArrowUpRight, BriefcaseBusiness, Check, ChevronDown, Clock3, Code2, HeartPulse, PencilRuler, Scale } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, BriefcaseBusiness, ChevronDown, Clock3, Code2, HeartPulse, PencilRuler, Scale } from 'lucide-react';
 import { ThemeToggle, useReducedMotion } from './shared.jsx';
 import { money, opportunities } from './data.js';
 import './home.css';
@@ -72,30 +72,58 @@ function Hero() {
   useEffect(() => {
     if (reduced) return;
     const element = scene.current;
+    const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
+    let pointer = null;
     let frame = 0;
+
     function update() {
       frame = 0;
-      const top = element.getBoundingClientRect().top;
-      const drift = Math.max(0, Math.min(32, (110 - top) * .16));
-      element.style.setProperty('--portrait-drift', drift + 'px');
+      const rect = element.getBoundingClientRect();
+      const drift = Math.max(-16, Math.min(38, (160 - rect.top) * .19));
+      element.style.setProperty('--artwork-drift', drift + 'px');
+      const x = pointer ? Math.max(0, Math.min(1, (pointer.x - rect.left) / rect.width)) : .5;
+      const y = pointer ? Math.max(0, Math.min(1, (pointer.y - rect.top) / rect.height)) : .5;
+      element.style.setProperty('--scene-x', x * 100 + '%');
+      element.style.setProperty('--scene-y', y * 100 + '%');
+      element.style.setProperty('--artwork-pan', (x - .5) * -22 + 'px');
     }
+
     function requestUpdate() {
       if (!frame) frame = requestAnimationFrame(update);
     }
+    function trackPointer(event) {
+      if (!finePointer.matches || event.pointerType === 'touch') return;
+      pointer = { x: event.clientX, y: event.clientY };
+      element.classList.add('scene-tracking');
+      requestUpdate();
+    }
+    function resetPointer() {
+      pointer = null;
+      element.classList.remove('scene-tracking');
+      requestUpdate();
+    }
+
     update();
+    element.addEventListener('pointermove', trackPointer, { passive: true });
+    element.addEventListener('pointerleave', resetPointer);
     addEventListener('scroll', requestUpdate, { passive: true });
     addEventListener('resize', requestUpdate);
     return () => {
+      element.removeEventListener('pointermove', trackPointer);
+      element.removeEventListener('pointerleave', resetPointer);
       removeEventListener('scroll', requestUpdate);
       removeEventListener('resize', requestUpdate);
       cancelAnimationFrame(frame);
-      element.style.removeProperty('--portrait-drift');
+      element.classList.remove('scene-tracking');
+      for (const property of ['--artwork-drift', '--scene-x', '--scene-y', '--artwork-pan']) {
+        element.style.removeProperty(property);
+      }
     };
   }, [reduced]);
 
   return <section className="home-wrap landing-hero" aria-labelledby="landing-title">
     <div className="landing-copy">
-      <h1 id="landing-title">Get paid for<br className="hero-break" /> your <em>expertise.</em></h1>
+      <h1 id="landing-title"><span className="hero-line">Get paid for</span><br className="hero-break" /> <span className="hero-line">your <em>expertise.</em></span></h1>
       <p>Work with research teams and AI labs on projects that value what you know.</p>
       <div className="landing-hero-actions">
         <a className="landing-button" href="#opportunities">Explore paid studies <ArrowRight size={18} aria-hidden="true" /></a>
@@ -113,13 +141,14 @@ function Hero() {
       </div>
     </div>
     <div className={'landing-scene tone-' + selected.tone} ref={scene}>
-      <div className="landing-photo">
+      <div className="landing-artwork">
         {fields.map(field => <img key={field.id}
-          className={active === field.id ? 'portrait-current' : ''}
+          className={active === field.id ? 'artwork-current' : ''}
           src={'/home/' + field.id + '.webp'} alt="" width="768" height="512"
           fetchPriority={field.id === fields[0].id ? 'high' : 'auto'} />)}
       </div>
-      <div className="landing-photo-caption"><i />{selected.caption}</div>
+      <div className="landing-scene-light" aria-hidden="true" />
+      <div className="landing-artwork-caption" key={active}><i />{selected.caption}</div>
       <div className="landing-feature" id="featured-field" aria-live="polite" aria-atomic="true">
         <FeaturedStudy key={active} study={selected.study} />
       </div>
@@ -129,13 +158,13 @@ function Hero() {
 
 function StudyList() {
   return <section className="landing-list home-wrap" id="opportunities" aria-labelledby="landing-opportunities-title">
-    <div className="landing-section-head">
+    <div className="landing-section-head" data-landing-reveal>
       <div><h2 id="landing-opportunities-title">Find work in your field.</h2><p>See what a paid study looks like before you apply.</p></div>
       <Link className="landing-link" to="/expert/opportunities">Browse all demo studies <ArrowUpRight size={17} aria-hidden="true" /></Link>
     </div>
     <div className="landing-study-grid">
       {fields.map(({ id, label, icon: Icon, study, tone }) => <Link
-        className={'landing-study-tile tone-' + tone} key={id} to={studyLink(study)}>
+        className={'landing-study-tile tone-' + tone} key={id} to={studyLink(study)} data-landing-reveal>
         <div className="landing-tile-head"><span><Icon size={18} aria-hidden="true" /> {label}</span><ArrowUpRight size={18} aria-hidden="true" /></div>
         <h3>{study.title}</h3>
         <div className="landing-tile-meta"><span>{study.type} · {study.minutes} min</span><strong>{money(study.rate)}/hr</strong></div>
@@ -146,51 +175,52 @@ function StudyList() {
 }
 
 function HowItWorks() {
-  const section = useRef();
-  const reduced = useReducedMotion();
-  useEffect(() => {
-    if (reduced) return;
-    const element = section.current;
-    if (!('IntersectionObserver' in window)) return;
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return;
-      element.classList.add('process-entered');
-      observer.disconnect();
-    }, { threshold: .15 });
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, [reduced]);
 
   return <section className="landing-how" id="how-it-works" aria-labelledby="landing-how-title">
-    <div className="home-wrap landing-how-inner" ref={section}>
-      <div><h2 id="landing-how-title">From profile<br /> to payout.</h2><p>Get started with work that fits your experience.</p>
+    <div className="home-wrap landing-how-inner">
+      <div data-landing-reveal><h2 id="landing-how-title">From profile<br /> to payout.</h2><p>Get started with work that fits your experience.</p>
         <Link className="landing-button" to="/join">Create your profile <ArrowUpRight size={16} aria-hidden="true" /></Link>
       </div>
-      <ol>{steps.map(([title, detail]) => <li key={title}><span><Check size={17} aria-hidden="true" /></span><div><h3>{title}</h3><p>{detail}</p></div></li>)}</ol>
+      <ol>{steps.map(([title, detail], index) => <li key={title} data-landing-reveal><span aria-hidden="true">{index + 1}</span><div><h3>{title}</h3><p>{detail}</p></div></li>)}</ol>
     </div>
   </section>;
 }
 
 export default function Home() {
   const { hash } = useLocation();
+  const landing = useRef();
+  const reduced = useReducedMotion();
   useEffect(() => { document.title = 'Terac — Get paid for your expertise'; }, []);
   useEffect(() => {
     const anchor = document.getElementById(hash.slice(1));
     if (anchor && hash !== '#main') anchor.scrollIntoView();
   }, [hash]);
 
-  return <div className="terac-landing">
+  useEffect(() => {
+    if (reduced || !('IntersectionObserver' in window)) return;
+    const observer = new IntersectionObserver(entries => {
+      for (const { target, isIntersecting } of entries) {
+        if (!isIntersecting) continue;
+        target.classList.add('landing-revealed');
+        observer.unobserve(target);
+      }
+    }, { threshold: .16 });
+    for (const section of landing.current.querySelectorAll('[data-landing-reveal]')) observer.observe(section);
+    return () => observer.disconnect();
+  }, [reduced]);
+
+  return <div className="terac-landing" ref={landing}>
     <HomeHeader />
     <main id="main">
       <Hero />
       <StudyList />
       <HowItWorks />
       <section className="home-wrap landing-faq" aria-labelledby="landing-faq-title">
-        <h2 id="landing-faq-title">Questions, answered.</h2>
-        <div>{faqs.map(([question, answer]) => <details key={question}><summary>{question}<ChevronDown size={19} aria-hidden="true" /></summary><p>{answer}</p></details>)}</div>
+        <h2 id="landing-faq-title" data-landing-reveal>Questions, answered.</h2>
+        <div>{faqs.map(([question, answer]) => <details key={question} data-landing-reveal><summary>{question}<ChevronDown size={19} aria-hidden="true" /></summary><p>{answer}</p></details>)}</div>
       </section>
       <section className="landing-research">
-        <div className="home-wrap landing-research-inner">
+        <div className="home-wrap landing-research-inner" data-landing-reveal>
           <div><BriefcaseBusiness size={24} aria-hidden="true" /><h2>Running a study?</h2><p>Find people with the experience your research needs.</p></div>
           <Link className="landing-button landing-button-white" to="/researcher">Explore the researcher workspace <ArrowUpRight size={17} aria-hidden="true" /></Link>
         </div>

@@ -1,6 +1,6 @@
 # Terac · Get paid for your expertise
 
-An interactive Terac prototype for experts and research teams. The homepage pairs specialist portraits with sample paid opportunities.
+An interactive Terac prototype for experts and research teams. The homepage pairs animated glass sculptures with sample paid opportunities.
 
 ## Run the project
 
@@ -22,7 +22,7 @@ Open http://localhost:3000. To build and preview the production version, run `np
 
 Use the theme button on any route. The site follows your system setting until you select a theme. Reduced-motion users get immediate image and card changes. Dashboard charts load in a separate bundle.
 
-All study listings and dashboard data are illustrative. Applications, profile setup, study changes, review decisions, invitations, and preferences are stored in the browser. The prototype does not send emails, verify identities, process payouts, or charge anyone. Use sample information when testing the forms. The portraits were generated for the demo. The homepage uses Terac’s official wordmark from terac.com.
+All study listings and dashboard data are illustrative. Applications, profile setup, study changes, review decisions, invitations, and preferences are stored in the browser. The prototype does not send emails, verify identities, process payouts, or charge anyone. Use sample information when testing the forms. The field artwork was generated for the demo. The homepage uses Terac’s official wordmark from terac.com.
 
 ## Project structure
 
