@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { ArrowRight, ArrowUpRight, BriefcaseBusiness, ChevronDown, Clock3, Code2, HeartPulse, PencilRuler, Scale } from 'lucide-react';
 import { ThemeToggle, useReducedMotion } from './shared.jsx';
 import { money, opportunities } from './data.js';
+import LandingCursor from './LandingCursor.jsx';
 import './home.css';
 
 const fields = [
@@ -64,8 +65,16 @@ function FeaturedStudy({ study }) {
 }
 
 function Hero() {
-  const [active, setActive] = useState(fields[0].id);
-  const selected = fields.find(field => field.id === active);
+  const [selection, setSelection] = useState({ index: 0, direction: 'forward' });
+  const selected = fields[selection.index];
+  const active = selected.id;
+
+  function chooseField(index) {
+    setSelection(current => index === current.index ? current : {
+      index,
+      direction: index > current.index ? 'forward' : 'backward',
+    });
+  }
   const scene = useRef();
   const reduced = useReducedMotion();
 
@@ -85,7 +94,9 @@ function Hero() {
       const y = pointer ? Math.max(0, Math.min(1, (pointer.y - rect.top) / rect.height)) : .5;
       element.style.setProperty('--scene-x', x * 100 + '%');
       element.style.setProperty('--scene-y', y * 100 + '%');
-      element.style.setProperty('--artwork-pan', (x - .5) * -22 + 'px');
+      element.style.setProperty('--artwork-pan', (x - .5) * -26 + 'px');
+      element.style.setProperty('--artwork-tilt-x', ((.5 - y) * 6) + 'deg');
+      element.style.setProperty('--artwork-tilt-y', ((x - .5) * 8) + 'deg');
     }
 
     function requestUpdate() {
@@ -115,7 +126,7 @@ function Hero() {
       removeEventListener('resize', requestUpdate);
       cancelAnimationFrame(frame);
       element.classList.remove('scene-tracking');
-      for (const property of ['--artwork-drift', '--scene-x', '--scene-y', '--artwork-pan']) {
+      for (const property of ['--artwork-drift', '--scene-x', '--scene-y', '--artwork-pan', '--artwork-tilt-x', '--artwork-tilt-y']) {
         element.style.removeProperty(property);
       }
     };
@@ -132,15 +143,15 @@ function Hero() {
       <div className="landing-picker" role="group" aria-labelledby="landing-field-label">
         <p id="landing-field-label">Explore by field</p>
         <div>
-          {fields.map(({ id, label, icon: Icon }) => <button
+          {fields.map(({ id, label, icon: Icon }, index) => <button
             className="field-choice" key={id} type="button" aria-pressed={active === id}
-            aria-controls="featured-field" onClick={() => setActive(id)}>
+            aria-controls="featured-field" onClick={() => chooseField(index)}>
             <Icon size={15} aria-hidden="true" /> {label}
           </button>)}
         </div>
       </div>
     </div>
-    <div className={'landing-scene tone-' + selected.tone} ref={scene}>
+    <div className={'landing-scene tone-' + selected.tone} data-direction={selection.direction} ref={scene}>
       <div className="landing-artwork">
         {fields.map(field => <img key={field.id}
           className={active === field.id ? 'artwork-current' : ''}
@@ -148,6 +159,7 @@ function Hero() {
           fetchPriority={field.id === fields[0].id ? 'high' : 'auto'} />)}
       </div>
       <div className="landing-scene-light" aria-hidden="true" />
+      <div className="landing-reflection" key={'reflection-' + active} aria-hidden="true" />
       <div className="landing-artwork-caption" key={active}><i />{selected.caption}</div>
       <div className="landing-feature" id="featured-field" aria-live="polite" aria-atomic="true">
         <FeaturedStudy key={active} study={selected.study} />
@@ -210,6 +222,7 @@ export default function Home() {
   }, [reduced]);
 
   return <div className="terac-landing" ref={landing}>
+    <LandingCursor landing={landing} />
     <HomeHeader />
     <main id="main">
       <Hero />
