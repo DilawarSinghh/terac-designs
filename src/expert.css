@@ -6,6 +6,8 @@
   --workspace-accent-line: #bdbaff;
   --workspace-chrome: color-mix(in srgb, var(--surface) 90%, transparent);
   --workspace-hover: color-mix(in srgb, var(--ink) 5%, transparent);
+  --workspace-ease-out: cubic-bezier(.2,.75,.25,1);
+  --workspace-card-spring: cubic-bezier(.18,.82,.28,1.16);
   display: grid;
   grid-template-columns: var(--sidebar-expanded) minmax(0, 1fr);
   min-height: 100svh;
@@ -249,6 +251,7 @@
 .expert-route > :nth-child(2) { animation-delay: 55ms; }
 .expert-route > :nth-child(3) { animation-delay: 90ms; }
 .expert-route > :focus-within { animation: none; }
+.expert-route > .workspace-overview-grid { animation: none; }
 @keyframes workspace-content-in { from { transform: translateY(8px); opacity: .65; } }
 .expert-shell .dash-content { max-width: 1320px; padding-top: 26px; }
 .expert-shell .dash-heading h1 { font-size: clamp(2rem, 4vw, 3.1rem); letter-spacing: -.052em; }
@@ -306,9 +309,8 @@
 .expert-shell .opportunity {
   border-radius: 14px;
   background: var(--surface);
-  transition: border-color 200ms, box-shadow 220ms, translate 220ms;
 }
-.expert-shell .opportunity:hover { border-color: var(--workspace-accent-line); box-shadow: var(--shadow); translate: 0 -2px; }
+.expert-shell .opportunity:has(.applied-button) { border-color: color-mix(in srgb, var(--success) 34%, var(--line)); }
 .workspace-study-stack .opportunity { padding: 12px 14px; }
 .workspace-study-stack .opportunity .title-button { min-height: 44px; }
 .workspace-study-stack .opportunity-bottom .button { min-height: 44px; }
@@ -345,8 +347,18 @@
   background: var(--workspace-glass);
   box-shadow: var(--workspace-rim), var(--workspace-lift);
 }
-[data-theme="light"] .expert-shell .opportunity:hover {
-  box-shadow: var(--workspace-rim), var(--shadow);
+.expert-shell :is(.opportunity, .workspace-overview-aside > .panel, .dash-split > .panel) {
+  position: relative;
+  transition: border-color 230ms, box-shadow 280ms, translate 270ms var(--workspace-card-spring);
+}
+.expert-shell :is(.opportunity, .workspace-overview-aside > .panel, .dash-split > .panel):focus-within {
+  border-color: var(--workspace-accent-line);
+}
+@media (hover: hover) and (pointer: fine) {
+  .expert-shell :is(.opportunity, .workspace-overview-aside > .panel, .dash-split > .panel):hover {
+    border-color: var(--workspace-accent-line);
+    box-shadow: var(--workspace-rim, inset 0 1px #ffffff0a), var(--shadow);
+  }
 }
 
 @media (max-width: 1050px) {
@@ -407,15 +419,68 @@
 @media (prefers-reduced-motion: reduce) {
   .expert-route > *, .workspace-link[aria-current]::before, .workspace-search-dialog[open] { animation: none; }
   .workspace-link:hover svg, .workspace-intro-links a:hover, .workspace-icon:active, .workspace-search-button:active { transform: none; }
-  .expert-shell .opportunity:hover { translate: 0; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .expert-shell :is(.workspace-study-stack, .opportunities-grid) > .opportunity:not(:focus-within) {
-    animation: workspace-content-in 360ms cubic-bezier(.2,.75,.3,1) backwards;
+  .workspace-intro { position: relative; }
+  .workspace-intro::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: linear-gradient(115deg, transparent 37%, var(--workspace-accent-line) 50%, transparent 63%) 100% / 240% 100%;
+    animation: workspace-intro-reflection 980ms var(--workspace-ease-out) both;
   }
-  .expert-shell :is(.workspace-study-stack, .opportunities-grid) > .opportunity:nth-child(2) { animation-delay: 40ms; }
-  .expert-shell :is(.workspace-study-stack, .opportunities-grid) > .opportunity:nth-child(3) { animation-delay: 80ms; }
-  .expert-shell .opportunities-grid > .opportunity:nth-child(n + 4) { animation-delay: 115ms; }
-  .expert-study-dialog[open] { animation: workspace-dialog-enter 240ms cubic-bezier(.22,.8,.25,1) both; }
+  .workspace-card-arrived:not(:focus-within),
+  .expert-shell :is(.opportunities-grid, .dash-split) > .panel:not(:focus-within) {
+    animation: workspace-card-in 510ms var(--workspace-card-spring) backwards;
+  }
+  .expert-shell :is(.workspace-study-stack, .opportunities-grid, .dash-split) > .panel:nth-child(2),
+  .workspace-overview-aside > .panel:nth-child(3) { animation-delay: 65ms; }
+  .expert-shell :is(.workspace-study-stack, .opportunities-grid) > .panel:nth-child(3),
+  .workspace-overview-aside > .panel:nth-child(4) { animation-delay: 125ms; }
+  .expert-shell .opportunities-grid > .panel:nth-child(n + 4) { animation-delay: 170ms; }
+  .workspace-overview-aside > .panel:nth-child(2) { animation-delay: 35ms; }
+  .workspace-tier.workspace-card-arrived ::-webkit-progress-value {
+    animation: workspace-progress-fill 680ms var(--workspace-ease-out) 180ms both;
+    transform-origin: left;
+  }
+  .workspace-tier.workspace-card-arrived ::-moz-progress-bar {
+    animation: workspace-progress-fill 680ms var(--workspace-ease-out) 180ms both;
+    transform-origin: left;
+  }
+  .expert-shell .applied-button svg { animation: workspace-check-in 390ms var(--workspace-card-spring) both; }
+  .expert-shell .opportunity .button:active:not(:disabled) { transform: scale(.95); }
+  .workspace-overview-aside .panel > a svg { transition: translate 220ms var(--workspace-card-spring); }
+  .workspace-overview-aside .panel > a:is(:hover, :focus-visible) svg { translate: 4px 0; }
+  .expert-study-dialog[open] { animation: workspace-dialog-enter 300ms cubic-bezier(.2,.75,.25,1) both; }
+  .expert-study-dialog[open]::backdrop { animation: workspace-backdrop-in 280ms ease both; }
+
+  @media (hover: hover) and (pointer: fine) {
+    .expert-shell :is(.opportunity, .workspace-overview-aside > .panel, .dash-split > .panel)::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      background: radial-gradient(ellipse at 97% 0%, var(--workspace-accent-line), transparent 67%);
+      opacity: 0;
+      transition: opacity 280ms;
+    }
+    .expert-shell :is(.opportunity, .workspace-overview-aside > .panel, .dash-split > .panel):hover { translate: 0 -4px; }
+    .expert-shell :is(.opportunity, .workspace-overview-aside > .panel, .dash-split > .panel):hover::after { opacity: .24; }
+  }
 }
+@keyframes workspace-intro-reflection {
+  from { opacity: 0; background-position-x: 100%; }
+  33% { opacity: .38; }
+  to { opacity: 0; background-position-x: 0%; }
+}
+@keyframes workspace-card-in {
+  from { opacity: .45; transform: translateY(16px) scale(.985); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes workspace-progress-fill { from { transform: scaleX(0); } }
+@keyframes workspace-check-in { from { opacity: 0; transform: scale(.35) rotate(-25deg); } }
+@keyframes workspace-backdrop-in { from { opacity: 0; } }

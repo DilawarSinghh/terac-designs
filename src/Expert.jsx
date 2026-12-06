@@ -18,13 +18,13 @@ function Header({ title, intro, action }) {
 }
 function AnimatedEarnings({ value }) {
   const reduced = useReducedMotion();
-  const [count, setCount] = useState(value);
+  const [count, setCount] = useState(() => reduced ? value : 0);
   useEffect(() => {
     if (reduced) return;
     let frame;
     const start = performance.now();
     function tick(now) {
-      const t = Math.min(1, (now - start) / 850);
+      const t = Math.max(0, Math.min(1, (now - start) / 850));
       setCount(Math.round(value * (1 - (1 - t) ** 3)));
       if (t < 1) frame = requestAnimationFrame(tick);
     }
@@ -46,6 +46,22 @@ function OpportunityCard({ study, applied, onDetails, onApply }) {
   </article>;
 }
 function Overview({ name, fresh, applied, onDetails, onApply }) {
+  const grid = useRef();
+  const reduced = useReducedMotion();
+
+  useEffect(() => {
+    if (reduced || !('IntersectionObserver' in window)) return;
+    const observer = new IntersectionObserver(entries => {
+      for (const { target, isIntersecting } of entries) {
+        if (!isIntersecting) continue;
+        target.classList.add('workspace-card-arrived');
+        observer.unobserve(target);
+      }
+    }, { threshold: .18 });
+    for (const card of grid.current.querySelectorAll('.panel:not(.workspace-card-arrived)')) observer.observe(card);
+    return () => observer.disconnect();
+  }, [fresh, reduced]);
+
   return <>
     <div className="workspace-intro">
       <div className="workspace-intro-content">
@@ -58,7 +74,7 @@ function Overview({ name, fresh, applied, onDetails, onApply }) {
         <Link to="/expert/payouts"><Wallet size={17} aria-hidden="true" />Payouts<ArrowUpRight size={15} aria-hidden="true" /></Link>
       </div>
     </div>
-    <div className="workspace-overview-grid">
+    <div className="workspace-overview-grid" ref={grid}>
       <section className="workspace-study-section" aria-labelledby="matched-heading">
         <div className="dash-section-heading"><div><h2 id="matched-heading">Matched opportunities</h2><p>Projects that fit your fields and experience.</p></div><Link to="/expert/opportunities">View all <ArrowUpRight size={15} /></Link></div>
         {fresh ? <Empty title="Find your first opportunity" action="Browse opportunities" to="/expert/opportunities">Explore open studies, then apply to one that fits your experience.</Empty> :
