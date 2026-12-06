@@ -122,11 +122,21 @@ function Preferences({ showNotice }) {
 
 export default function Expert() {
   const { pathname } = useLocation();
-  const [params] = useSearchParams();
+  const [params, setParams] = useSearchParams();
   const page = pathname.replace(/^\/expert\/?/, '').replace(/\/$/, '');
   const [applied, setApplied] = useStored('terac.expert.applications', initialApplicationIds);
   const [profile] = useStored('terac.expert.profile', noProfile);
-  const [selected, setSelected] = useState(null);
+  const [localStudy, setLocalStudy] = useState(null);
+  const studyId = page === 'opportunities' ? params.get('study') : null;
+  const selected = studyId ? opportunities.find(study => study.id === studyId) : localStudy;
+  function closeStudy() {
+    setLocalStudy(null);
+    if (studyId) {
+      const next = new URLSearchParams(params);
+      next.delete('study');
+      setParams(next, { replace: true });
+    }
+  }
   const [notice, showNotice] = useToast();
   const modal = useRef();
   const fresh = !!profile || params.get('new') === '1';
@@ -134,7 +144,10 @@ export default function Expert() {
     const label = tabs.find(([, path]) => path.slice(1) === page)?.[0] ?? 'Overview';
     document.title = label + ' — Terac expert workspace';
   }, [page]);
-  useEffect(() => { if (selected && !modal.current.open) modal.current.showModal(); }, [selected]);
+  useEffect(() => {
+    if (selected && !modal.current.open) modal.current.showModal();
+    if (!selected && modal.current.open) modal.current.close();
+  }, [selected]);
 
   function apply(study) {
     if (applied.includes(study.id)) return;
@@ -143,7 +156,7 @@ export default function Expert() {
   }
 
   const views = {
-    opportunities: <Opportunities applied={applied} onDetails={setSelected} onApply={apply} />,
+    opportunities: <Opportunities applied={applied} onDetails={setLocalStudy} onApply={apply} />,
     applications: <Applications applied={applied} fresh={fresh} />,
     payouts: <Payouts fresh={fresh} />,
     profile: <Profile profile={profile} />,
@@ -155,9 +168,9 @@ export default function Expert() {
       <div className="sidebar-foot"><Link to="/"><ArrowLeft size={15} /> Back to Terac</Link><div className="profile-mini"><span>{(profile?.name || 'Alex Patel').split(' ').slice(0, 2).map(word => word[0]).join('').toUpperCase()}</span><div><strong>{profile?.name || 'Alex Patel'}</strong><small>Expert account</small></div></div></div>
     </aside>
     <div className="expert-main"><header className="dash-top"><Link to="/">Terac</Link><ChevronRight size={14} /><span>{tabs.find(([, path]) => path.slice(1) === page)?.[0] ?? 'Overview'}</span><div><Badge>Demo workspace</Badge><ThemeToggle /></div></header>
-      <main id="main" className="dash-content">{Object.hasOwn(views, page) ? views[page] : <Overview name={profile?.name?.split(' ')[0] || 'Alex'} {...{ fresh, applied }} onDetails={setSelected} onApply={apply} />}</main>
+      <main id="main" className="dash-content">{Object.hasOwn(views, page) ? views[page] : <Overview name={profile?.name?.split(' ')[0] || 'Alex'} {...{ fresh, applied }} onDetails={setLocalStudy} onApply={apply} />}</main>
     </div>
-    <dialog ref={modal} onClose={() => setSelected(null)} aria-labelledby="opportunity-modal-title">
+    <dialog ref={modal} onClose={closeStudy} aria-labelledby="opportunity-modal-title">
       {selected && <div className="dialog-content"><form method="dialog"><button className="icon-button close-button" aria-label="Close study details">×</button></form>
         <Badge tone={statusTone(selected.type)}>{selected.type}</Badge><h2 id="opportunity-modal-title">{selected.title}</h2><p>{selected.detail}</p>
         <div className="row modal-meta"><span><Clock3 size={16} />{selected.minutes} min</span><span><CalendarDays size={16} />Remote</span><span>{money(selected.reward)} total</span></div>

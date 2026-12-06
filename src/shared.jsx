@@ -89,9 +89,6 @@ export function Action({ to, children, variant = 'primary', arrow = true, ...pro
     <button type="button" {...props} className={className}>{content}</button>;
 }
 export function Eyebrow({ children }) { return <p className="eyebrow"><i aria-hidden="true" />{children}</p>; }
-export function SectionTitle({ label, title, children }) {
-  return <div className="section-title"><Eyebrow>{label}</Eyebrow><h2>{title}</h2>{children && <p>{children}</p>}</div>;
-}
 export function Skeleton({ kind = 'card' }) {
   return <div className={'skeleton skeleton-' + kind} role="status"><span className="sr-only">Loading</span><span /><span /><span /></div>;
 }

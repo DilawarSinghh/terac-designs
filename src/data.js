@@ -6,6 +6,7 @@ export const opportunities = [
   { id: 'payment-tools', title: 'Payment tools for independent workers', field: 'Finance', type: 'Survey', minutes: 20, rate: 105, reward: 35, tags: 'Fintech · Invoicing', detail: 'Describe how you receive payments and track invoices in your independent work.', eligibility: 'Freelancers and contractors who invoice clients directly.' },
   { id: 'image-captions', title: 'Review AI-generated image captions', field: 'Academia', type: 'AI task', minutes: 25, rate: 108, reward: 45, tags: 'Accessibility · Content', detail: 'Flag details that are unclear, inaccurate, or missing from AI-generated image descriptions.', eligibility: 'Fluent English readers comfortable evaluating short written descriptions.' },
   { id: 'clinical-review', title: 'Evaluate clinical summary accuracy', field: 'Medicine', type: 'AI task', minutes: 45, rate: 160, reward: 120, tags: 'Clinical practice · Patient notes', detail: 'Compare sample summaries and flag missing clinical context in fictional records.', eligibility: 'Licensed clinicians with at least three years of post-training experience.' },
+  { id: 'contract-review', title: 'Evaluate AI-generated contract summaries', field: 'Law', type: 'AI task', minutes: 45, rate: 140, reward: 105, tags: 'Commercial law · Contracts', detail: 'Review summaries of fictional commercial agreements and flag any missing or misstated terms.', eligibility: 'Legal professionals with experience reviewing commercial agreements.' },
 ];
 
 export const monthly = [
